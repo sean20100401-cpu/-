@@ -2,44 +2,71 @@ import tkinter as tk
 from tkinter import messagebox
 
 def on_click(button_text):
-    current = entry.get()
+    current_text = entry.get()
+    
     if button_text == "=":
         try:
-            # eval 函數會計算字串形式的數學式
-            result = eval(current)
+            result = eval(current_text)
             entry.delete(0, tk.END)
             entry.insert(tk.END, str(result))
         except Exception:
             messagebox.showerror("錯誤", "輸入格式不正確")
+            entry.delete(0, tk.END)
+    
     elif button_text == "C":
         entry.delete(0, tk.END)
+    
+    elif button_text == "⌫":  # Backspace 刪除最後一個字元（安全檢查）
+        if len(current_text) > 0:
+            entry.delete(len(current_text) - 1, tk.END)
+
+    elif button_text == ".":  # 小數點：同一數字段只允許一個小數點
+        # 找出最近的運算子位置
+        last_op_idx = -1
+        for op in "+-*/":
+            last_op_idx = max(last_op_idx, current_text.rfind(op))
+        last_number = current_text[last_op_idx + 1:]
+        if "." not in last_number:
+            if last_number == "":
+                entry.insert(tk.END, "0.")
+            else:
+                entry.insert(tk.END, ".")
+        
     else:
         entry.insert(tk.END, button_text)
 
 # 建立主視窗
 root = tk.Tk()
-root.title("Python 計算機")
+root.title("簡易計算機")
 
 # 顯示框
-entry = tk.Entry(root, font=("Arial", 20), borderwidth=5, relief="flat", justify='right')
-entry.grid(row=0, column=0, columnspan=4, padx=10, pady=10)
+entry = tk.Entry(root, font=("Arial", 24), borderwidth=5, relief="flat", justify='right')
+entry.grid(row=0, column=0, columnspan=4, padx=10, pady=20)
 
-# 按鈕標籤
+# 按鈕清單（新增 '.' 小數點按鈕）
 buttons = [
     '7', '8', '9', '/',
     '4', '5', '6', '*',
     '1', '2', '3', '-',
-    'C', '0', '=', '+'
+    'C', '0', '.', '+',
+    '⌫', '='
 ]
 
 # 動態產生按鈕
 row_val = 1
 col_val = 0
+
 for button in buttons:
     action = lambda x=button: on_click(x)
-    tk.Button(root, text=button, width=5, height=2, font=("Arial", 14),
-              command=action).grid(row=row_val, column=col_val, padx=2, pady=2)
-    col_val += 1
+    if button == '⌫':
+        tk.Button(root, text=button, width=11, height=2, font=("Arial", 14),
+                  command=action).grid(row=row_val, column=col_val, columnspan=2, padx=5, pady=5)
+        col_val += 2
+    else:
+        tk.Button(root, text=button, width=5, height=2, font=("Arial", 14),
+                  command=action).grid(row=row_val, column=col_val, padx=5, pady=5)
+        col_val += 1
+    
     if col_val > 3:
         col_val = 0
         row_val += 1
